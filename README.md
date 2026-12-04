@@ -1,24 +1,28 @@
 # 本文基于tensorflow、keras/pytorch实现对自然场景的文字检测及端到端的OCR中文文字识别
 
 > [!IMPORTANT]
-> **维护状态：历史项目 / maintenance only。** 本仓库基于 Python 3.6、
-> TensorFlow 1.x 和较早版本的 Keras/PyTorch，保留用于研究复现与社区参考。
-> 目前不再进行功能开发，问题回复可能较慢。新用户请先阅读现有 Issue，并注意
-> 依赖版本与下载链接可能已经过期。
-
-> Xiaofeng Shi 当前的研究工作聚焦于专业领域大模型、后训练、Agent 与多模态推理：
-> [GitHub 主页](https://github.com/xiaofengShi) ·
-> [个人网站](https://xiaofengshi.com/) ·
-> [Hugging Face](https://huggingface.co/XiaofengAlg)
+> **维护状态：历史归档项目 / Archived & Legacy Reference Only。**
+> 本仓库基于 Python 3.6、TensorFlow 1.x 与早期 Keras/PyTorch，已封存为只读参考仓库，不再进行功能开发或 Issue 维护；部分早期权重与第三方外部链接可能已失效。
+> *This 2018–2019 repository is archived for historical reference only and is no longer actively maintained.*
+>
+> **史晓峰（Xiaofeng Shi）当前在北京智源人工智能研究院（BAAI）的研究聚焦于专业领域大模型、后训练、多模态推理与科研智能体：**
+> - **[InstructReplay (arXiv:2611.32918)](https://github.com/xiaofengShi/InstructReplay)** — Replaying assistant turns to preserve general capabilities during factual fine-tuning (`28.07 → 2.44 pp` forgetting)
+> - **[MechVQA / MechVL (ICML 2026)](https://github.com/xiaofengShi/MechVQA)** — Multimodal benchmark and RL-trained models for mechanical engineering drawings
+> - **[个人科研主页 xiaofengshi.com](https://xiaofengshi.com/)** · **[全部研究](https://xiaofengshi.com/research/)** · **[GitHub](https://github.com/xiaofengShi)** · **[Hugging Face](https://huggingface.co/XiaofengAlg)**
 
 ## 许可证说明
 
 本仓库目前没有附带明确的开源许可证，因此默认版权仍由作者保留。如需商业使用、
 再分发或大规模衍生开发，请先与维护者联系确认授权。
 
-# update20190706
+<details>
+<summary>历史更新记录（2019-07-06）</summary>
 
-- 为解决本项目中对数学公式预测的准确性，做了其他的改进和尝试，效果还不错，https://github.com/xiaofengShi/Image2Katex 希望能有所帮助，另外，这几月换了工作，并且转了方向，还是cv方向，不过不做ocr相关了，目前主要做显著目标检测以及搜索意图相关，对repo的提问回答较慢，请见谅。
+- 为解决本项目中对数学公式预测的准确性，曾做过进一步改进尝试：[Image2Katex](https://github.com/xiaofengShi/Image2Katex)（同为历史参考项目）。
+- *以下为 2019 年历史工作动态记录，当前研究方向请见顶部最新说明*：彼时换了工作并转向显著目标检测及搜索意图相关方向，对 OCR 仓库提问回复较慢。
+
+</details>
+
 # 实现功能
 
 - 文字方向检测 0、90、180、270度检测 
@@ -54,7 +58,7 @@ sh setup-python3.sh
 
 # 文字区域检测CTPN
 
-关于ctpn网络，网上有很多对其进行介绍讲解的，算法是2016年提出的，在印书体识别用的很多，本人也写过一篇相应的博文[深度学习-TextDetection](http://xiaofengshi.com/2019/01/23/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0-TextDetection/)，在文章中结合本repo的代码对ctpn的原理进行了详细的讲解。CTPN网路结构如下
+关于ctpn网络，网上有很多对其进行介绍讲解的，算法是2016年提出的，在印书体识别用的很多，本人也写过一篇相应的博文[深度学习-TextDetection](https://xiaofengshi.com/2019/01/23/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0-TextDetection/)，在文章中结合本repo的代码对ctpn的原理进行了详细的讲解。CTPN网路结构如下
 
 ![ctpn_model](./asset/ctpn_model.png)
 
@@ -79,7 +83,7 @@ def generate_anchors(base_size=16, ratios=[0.5, 1, 2],
 ## ocr识别采用GRU+CTC端到到识别技术，实现不分隔识别不定长文字
 
 提供keras 与pytorch版本的训练代码，在理解keras的基础上，可以切换到pytorch版本，此版本更稳定
-- 此外参考了了tensorflow版本的资源仓库：[TF:LSTM-CTC_loss](https://github.com/xiaofengShi/CTC_TF) 
+- 此外原参考过早期 TensorFlow LSTM-CTC 实现（原 `xiaofengShi/CTC_TF` 仓库已下线）。
 
 ## 为什么使用ctc
 
@@ -87,7 +91,7 @@ ctc是一种解码机制，在使用ctpn提取到待检测文本行之后，我�
 
 一种是seq2seq机制，输入的是图像，经过卷积编码之后再使用RNN解码，为了提高识别的准确率，一般会加入attention机制。
 
-另一种就是ctc解码机制，但是对于ctc解码要满足一个前提，那就是输入序列的长度不小于输出序列的长度。ctc主要用于序列解码，我们不需要对序列中的每个元素进行标记，只需要知道输入序列对应的整个label是什么即可，针对ocr项目，也就是输入一张图像上面写着“欢迎来到中国”这几个字，我们只需要是这几个字，而没必要知道这几个字在输入图像中所在的具体位置，实际上如果知道每个字所在的位置，就是单字符识别了，的确会降低任务的复杂多，但是现实中我们没有这么多标记号位置的数据，这个时候CTC就显得很重要了。关于ctc解码机制，本人同样谢了一个对应的博客[CTC算法原理](http://xiaofengshi.com/2019/02/14/CTC%E7%AE%97%E6%B3%95%E5%8E%9F%E7%90%86/)，在文章中进行了详细的讲解，，如有疑问，请提交提问。
+另一种就是ctc解码机制，但是对于ctc解码要满足一个前提，那就是输入序列的长度不小于输出序列的长度。ctc主要用于序列解码，我们不需要对序列中的每个元素进行标记，只需要知道输入序列对应的整个label是什么即可，针对ocr项目，也就是输入一张图像上面写着“欢迎来到中国”这几个字，我们只需要是这几个字，而没必要知道这几个字在输入图像中所在的具体位置，实际上如果知道每个字所在的位置，就是单字符识别了，的确会降低任务的复杂多，但是现实中我们没有这么多标记号位置的数据，这个时候CTC就显得很重要了。关于ctc解码机制，本人同样谢了一个对应的博客[CTC算法原理](https://xiaofengshi.com/2019/02/14/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0-CTC%E7%AE%97%E6%B3%95%E5%8E%9F%E7%90%86/)，在文章中进行了详细的讲解，，如有疑问，请提交提问。
 
 本repo中使用的是CNN+RNN+CTC的机制，实际上可以使用CNN+CTC的机制，CNN推荐选择densenet或者resnet
 
@@ -239,11 +243,11 @@ https://pan.baidu.com/s/1dFda6R3
 
 ## 参考
 
-- [深度学习-OCR_Overview](http://xiaofengshi.com/2019/01/05/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0-OCR_Overview/)
+- [深度学习-OCR_Overview](https://xiaofengshi.com/2019/01/05/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0-OCR_Overview/)
 - [pytorch 实现crnn](https://github.com/meijieru/crnn.pytorch.git)    
 - [keras-crnn 版本实现参考](https://www.zhihu.com/question/59645822)  
 - [tensorflow-crnn](https://github.com/ilovin/lstm_ctc_ocr)
-- [tensorflow-ctpn](https://github.com/eragonruan/text-detection-ctpn )
+- [tensorflow-ctpn](https://github.com/eragonruan/text-detection-ctpn)
 - [CAFFE-CTPN](https://github.com/tianzhi0549/CTPN)
 
 
